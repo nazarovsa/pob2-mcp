@@ -1,6 +1,6 @@
 # Upgrade the server or PoB2
 
-[Documentation](README.md) · [Changelog](../CHANGELOG.md) · [Clean setup](setup.md#quick-start)
+[Documentation](README.md) · [Changelog](../changelog.md) · [Clean setup](setup.md#quick-start)
 
 ## Choose the steps for your installation
 

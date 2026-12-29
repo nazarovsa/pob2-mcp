@@ -27,7 +27,7 @@ See [Upgrading](docs/upgrading.md) for client and bridge changes.
 - The detached market and replay checks flag matching limited augment lines when a flattened export lacks the corresponding socket identity. The native limit checks still apply to actual socketed items.
 - Pinned character reviews flag imported passives missing from their original pools. Equipment checks recognize PoB's explicit title conversions and rune checks follow a weapon copied onto another set.
 
-[Compare with 0.17.2](https://github.com/Firemounta1n/pob2-mcp/compare/v0.17.2...v0.18.0)
+[Compare with 0.17.2](https://github.com/Firemounta1n/pob2-mcp/compare/v0.17.2...v0.18.0) · [Upstream PR #7](https://github.com/nazarovsa/pob2-mcp/pull/7)
 
 ## [0.17.2](https://github.com/Firemounta1n/pob2-mcp/releases/tag/v0.17.2) - 2026-12-29
 
@@ -58,7 +58,7 @@ See [Upgrading](docs/upgrading.md) for client and bridge changes.
 ### Added
 
 - `pob_analyze_gear` reviews equipped items, affix tiers, free placements and potential searches locally.
-- `pob_trade_items`, `pob_trade_items_search` and `pob_trade_items_review` price standalone items without a build. This includes the 0.16.0 development work.
+- In 0.16.0, `pob_trade_items`, `pob_trade_items_search` and `pob_trade_items_review` introduced [pricing without a build](docs/trade.md#price-items-without-a-build), including a minimum remaining uses filter for tablets.
 
 ### Changed
 
@@ -85,8 +85,18 @@ See [Upgrading](docs/upgrading.md) for client and bridge changes.
 ### Added
 
 - `pob_context` identifies the selected build, skill, weapon set, combat configuration and constraints.
-- Added comparisons for passive routes, supports, jewels, gear, rotations and mixed purchases across budget tiers. This release groups the 0.4.0 through 0.13.0 development builds.
 - Added a local trade catalog, ranking of cached offers and rechecks for shortlisted items.
+
+### Development builds 0.4.0 through 0.13.0 included in 0.14.0
+
+- **0.13.0** added strike timing, [socket path comparisons](docs/socket_paths.md), [budget comparisons](docs/budget.md) and [trade rechecks](docs/recheck.md) for shortlisted purchases.
+- **0.12.0** added [modifier sources](docs/modifiers.md), [jewel optimization](docs/jewels.md) and [rotation replay for trade packages](docs/trade.md#trade-rotation-replay).
+- **0.11.0** added [secondary effects](docs/combat.md#secondary-effects) and seeded trials to compare damage distributions.
+- **0.10.0** introduced the [rotation simulator](docs/combat.md#rotation-simulator) to calculate how many actions fit in a combat window.
+- **0.9.0** added comparisons of [shared and specialized passive routes](docs/optimization.md#shared-and-specialized-routes) across weapon sets.
+- **0.8.0** added [trade packages](docs/trade.md#trade-packages) to compare combinations of cached offers against a budget and multiple goals.
+- **0.7.0** added [combat conditions and counters](docs/combat.md#combat-windows) to detached reports.
+- **0.6.0** introduced [optimization reports](docs/optimization.md#compare-gems-passives-and-priced-options) for support groups, passive changes and priced packages.
 
 [Compare with 0.3.2](https://github.com/Firemounta1n/pob2-mcp/compare/v0.3.2...v0.14.0) · [Upstream PR #4](https://github.com/nazarovsa/pob2-mcp/pull/4)
 

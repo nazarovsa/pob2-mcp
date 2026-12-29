@@ -1,6 +1,6 @@
 # Documentation
 
-[Project home](../README.md) · [Changes by release](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md)
+[Project home](../README.md) · [Changes by release](../changelog.md) · [Contributing](../CONTRIBUTING.md)
 
 ## Connect a client
 

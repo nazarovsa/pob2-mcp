@@ -40,7 +40,7 @@ def check_archives(sdist, wheel):
     files = set(package.values())
     for pattern in (
         "README.md",
-        "CHANGELOG.md",
+        "changelog.md",
         "CONTRIBUTING.md",
         "MANIFEST.in",
         "pyproject.toml",

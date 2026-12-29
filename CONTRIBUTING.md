@@ -51,7 +51,7 @@ Remove-Item Env:POB2_WHEEL_PYTHON, Env:POB2_TEST_HOME -ErrorAction SilentlyConti
 - For a tool change, update [the reference](docs/tools.md), [argument examples](src/pob2_mcp/guide_tools.py), the affected [guide chapters](skills/pob2-gear/SKILL.md) and relevant tests. Verify the default and optional catalogs.
 - In `docs/`, put `<!-- example pob_compare -->` immediately above a JSON block of arguments, using the actual tool name. The tests validate it against the registered schema without executing it. Use `<!-- fragment -->` for partial inputs.
 - For a bridge change, check both stock line endings, previous installs, backup handling and rollback. State whether users need to reinstall the bridge or restart PoB.
-- For user-visible changes, add a short entry under [Unreleased](CHANGELOG.md). Describe the effect on users. Link [migration steps](docs/upgrading.md) for breaking changes.
+- For user-visible changes, add a short entry under [Unreleased](changelog.md). Describe the effect on users. Link [migration steps](docs/upgrading.md) for breaking changes.
 - In the PR, give reproduction steps, the tests run and any checks still outstanding. Keep logs free of local data.
 
 ## Prepare a release

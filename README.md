@@ -4,7 +4,7 @@ For a complete review, use the [evidence and replay workflow](skills/pob2-gear/r
 
 Ask your [MCP](https://modelcontextprotocol.io/) client to review a [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) build using PoB's own calculations. Start with a saved build and compare passive paths, supports, jewels and equipment. PoB can stay closed.
 
-[Documentation](docs/README.md) · [Tool reference](docs/tools.md) · [Upgrading](docs/upgrading.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Documentation](docs/README.md) · [Tool reference](docs/tools.md) · [Upgrading](docs/upgrading.md) · [Changelog](changelog.md) · [Contributing](CONTRIBUTING.md)
 
 > I have 20 div. What would help this character most against bosses without slowing down mapping? Check free changes first and leave my build untouched.
 
