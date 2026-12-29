@@ -5,12 +5,13 @@ import hashlib
 from importlib.metadata import PackageNotFoundError, version
 from typing import Annotated, Any, Literal
 
-from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import Access
 from .analysis import ReportBuild, register_analysis
+from .audit_log import AuditServer
+from .audit_report import register_audit
 from .budget import register_budget
 from .character import compare_equipment, inspect_character
 from .checks import Rules, violations
@@ -27,6 +28,7 @@ from .models import Change, Digest, Edit, Index, Name, Sets, Token
 from .onboarding import diagnose, guide
 from .profiles import Overrides, Profile, register_profiles
 from .purchases import register_purchases
+from .reoptimize import register_reoptimize
 from .rotation import register_rotation
 from .runtime import SUPPORTED_VERSIONS, Runtime
 from .socket_paths import register_socket_paths
@@ -89,7 +91,7 @@ def create(
         raise ValueError("--access edit requires --live.")
     can_save = access == Access.ALL
     live_edit = live and access != Access.READ_ONLY
-    server = FastMCP(
+    server = AuditServer(
         "pob2-mcp",
         log_level="WARNING",
         instructions=(
@@ -101,8 +103,11 @@ def create(
             "and rules. Check actual skill, sustain, points and free moves, including jewels. "
             "Run pob_analyze_gear for owned placements, affixes and search coverage before pricing. "
             "Compare packages with the best free placement. Never sum percentages. "
-            "After equipment changes use after_equipping to rerun searches. Honor budget decision "
-            "and limitations. For standalone listings use pob_trade_items without a build. "
+            "Keep the starting pob_status.audit.cursor. For references use pob_compare_builds "
+            "with section=all. Rerun searches with pob_reoptimize and after_equipping after gear changes. "
+            "Before a broad conclusion call pob_audit with the exact goals, reference and final changes. "
+            "Honor the budget decision and report any gaps or limitations. "
+            "For standalone listings use pob_trade_items without a build. "
             "Submit market queries only on explicit request within budget. "
             "Get permission for edits or saves. Never retry writes blindly or contact sellers."
         ),
@@ -112,21 +117,25 @@ def create(
         from .planner import planner_folder
 
         planner = planner_folder(planner)
-    register_analysis(
-        server, runtime, READ, character=character, live_export=live and trade, planner=planner
-    )
-    register_context(server, runtime, READ, character=character, live_export=live and trade)
+    sources = {"character": character, "live_export": live and trade}
+    register_analysis(server, runtime, READ, planner=planner, **sources)
+    register_context(server, runtime, READ, **sources)
     register_trade_catalog(server, runtime, READ)
-    register_tree_search(server, runtime, READ, character=character, live_export=live and trade)
-    register_weapon_tree(server, runtime, READ, character=character, live_export=live and trade)
-    register_purchases(server, runtime, READ, character=character, live_export=live and trade)
-    register_encounter(server, runtime, READ, character=character, live_export=live and trade)
-    register_rotation(server, runtime, READ, character=character, live_export=live and trade)
-    register_jewels(server, runtime, READ, character=character, live_export=live and trade)
-    register_socket_paths(server, runtime, READ, character=character, live_export=live and trade)
-    register_budget(server, runtime, READ, character=character, live_export=live and trade)
-    register_gear_analysis(server, runtime, READ, character=character, live_export=live and trade)
-    register_mod_sources(server, runtime, READ, character=character, live_export=live and trade)
+    for register in (
+        register_tree_search,
+        register_weapon_tree,
+        register_purchases,
+        register_encounter,
+        register_rotation,
+        register_jewels,
+        register_socket_paths,
+        register_budget,
+        register_gear_analysis,
+        register_mod_sources,
+        register_reoptimize,
+        register_audit,
+    ):
+        register(server, runtime, READ, **sources)
 
     @server.resource("pob2://guides/gear", mime_type="text/markdown")
     def gear_guide() -> str:
@@ -164,6 +173,7 @@ def create(
         result = {
             "version": runtime.version,
             "serverVersion": SERVER_VERSION,
+            "audit": server.journal.status(),
             "testedVersions": list(SUPPORTED_VERSIONS),
             "reports": {
                 "tools": [
@@ -186,6 +196,8 @@ def create(
                     "pob_optimize_socket_paths",
                     "pob_analyze_gear",
                     "pob_optimize_budget",
+                    "pob_reoptimize",
+                    "pob_audit",
                     "pob_modifier_sources",
                     "pob_runes",
                     "pob_full_dps",
@@ -347,6 +359,7 @@ def create(
                 modified=data["modified"],
                 simulated=data["simulated"],
                 questRewards=data["questRewards"],
+                importCoverage=data.get("importCoverage", {"status": "unavailable"}),
             )
             if compare_saved:
                 saved = await asyncio.to_thread(runtime.evaluate, compare_saved)
@@ -363,9 +376,8 @@ def create(
             runtime,
             READ,
             LOCAL,
-            character=character,
-            live_export=live and trade,
             copies=profile_copies or can_save,
+            **sources,
         )
     if trade and live:
         register_market(server, Market(runtime, allow_character=character), profiles)
